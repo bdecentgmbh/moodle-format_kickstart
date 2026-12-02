@@ -221,7 +221,8 @@ class course_template_list implements \renderable, \templatable {
     public function export_for_template(renderer_base $output) {
         global $DB;
         $templates = $this->get_templates();
-        if (!format_kickstart_has_pro() && is_siteadmin()) {
+        // An outdated Pro is installed but switched off: its admins get the "Kickstart Pro is outdated" notice instead.
+        if (!format_kickstart_pro_present() && is_siteadmin()) {
             $template = new \stdClass();
             $template->isplaceholder = true;
             $template->title = get_string('getpro', 'format_kickstart');

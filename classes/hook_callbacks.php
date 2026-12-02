@@ -27,33 +27,25 @@ class hook_callbacks {
     /**
      * Tell site admins that Kickstart Pro needs to be updated, when it is too old for this format.
      *
-     * Shown on admin pages and in Kickstart courses.
+     * Shown on admin pages and in Kickstart courses, as a notification in the page content: HTML at the top of
+     * the body would be hidden behind the fixed navbar of Boost.
      *
-     * @param \core\hook\output\before_standard_top_of_body_html_generation $hook
+     * @param \core\hook\output\before_http_headers $hook
      */
-    public static function before_standard_top_of_body_html_generation(
-        \core\hook\output\before_standard_top_of_body_html_generation $hook
-    ): void {
+    public static function before_http_headers(\core\hook\output\before_http_headers $hook): void {
         global $CFG, $PAGE;
 
-        require_once($CFG->dirroot . '/course/format/kickstart/lib.php');
-
+        // This runs on every page: check the cheap conditions before loading the format library.
         if (during_initial_install() || isset($CFG->kickstart_pro) || !is_siteadmin()) {
             return;
         }
         if ($PAGE->pagelayout !== 'admin' && ($PAGE->course->format ?? '') !== 'kickstart') {
             return;
         }
+        require_once($CFG->dirroot . '/course/format/kickstart/lib.php');
         if (!format_kickstart_pro_outdated()) {
             return;
         }
-        $hook->add_html(\core\output\html_writer::div(
-            $hook->renderer->notification(
-                get_string('prooutdated', 'format_kickstart', FORMAT_KICKSTART_MIN_PRO_RELEASE),
-                \core\output\notification::NOTIFY_WARNING,
-                false
-            ),
-            'format-kickstart-prooutdated container-fluid mt-2'
-        ));
+        \core\notification::warning(get_string('prooutdated', 'format_kickstart', FORMAT_KICKSTART_MIN_PRO_RELEASE));
     }
 }
