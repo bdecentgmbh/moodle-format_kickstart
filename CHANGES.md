@@ -1,10 +1,15 @@
 # Changes
 
-## 1.6 (2026110203)
+## 1.6 (2026110204)
 
+- Moodle 5.3: the course library and template list work in the dark colour mode (experimental in 5.3) and with
+  the new block drawer, and there are no more deprecation notices on Moodle 5.1 to 5.3. (R3)
+- On Moodle 5.3, importing a template with the "merge" target also hides or restricts the existing sections it
+  merges into when the template's sections are hidden or restricted. This comes from Moodle's restore, not from
+  Kickstart. (R3)
 - Updating only the format no longer breaks Site administration and Kickstart courses when Kickstart Pro
   is older than 1.6. The format ignores an outdated Pro until it is updated and shows site admins a notice. (R2)
-- Moodle 5.0 to 5.2; sites on 4.5 stay on 1.5.
+- Moodle 5.0 to 5.3 (5.3 since R3); sites on 4.5 stay on 1.5.
 - New Pro setting *Apply template access restrictions to managers*, plus a *Restricted* badge.
 - Failed imports now show the reason.
 - Bootstrap 5 throughout; JavaScript no longer uses jQuery.
