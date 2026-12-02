@@ -305,5 +305,32 @@ function xmldb_format_kickstart_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026090100, 'format', 'kickstart');
     }
 
+    if ($oldversion < 2026110205) {
+        // Delete the files that deleted templates left behind: the description files were never deleted,
+        // the backups and background images only since 1.3.
+        $fs = get_file_storage();
+        $contextid = \core\context\system::instance()->id;
+        $areas = [
+            ['format_kickstart', 'course_backups'],
+            ['format_kickstart', 'description'],
+            ['local_kickstart_pro', 'templatebackimg'],
+        ];
+        foreach ($areas as [$component, $filearea]) {
+            $itemids = $DB->get_fieldset_sql(
+                "SELECT DISTINCT f.itemid
+                   FROM {files} f
+              LEFT JOIN {format_kickstart_template} t ON t.id = f.itemid
+                  WHERE f.contextid = :contextid AND f.component = :component AND f.filearea = :filearea
+                        AND t.id IS NULL",
+                ['contextid' => $contextid, 'component' => $component, 'filearea' => $filearea]
+            );
+            foreach ($itemids as $itemid) {
+                $fs->delete_area_files($contextid, $component, $filearea, $itemid);
+            }
+        }
+
+        upgrade_plugin_savepoint(true, 2026110205, 'format', 'kickstart');
+    }
+
     return true;
 }
