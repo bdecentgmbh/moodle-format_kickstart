@@ -589,6 +589,13 @@ final class format_kickstart_test extends \advanced_testcase {
         hook_callbacks::before_http_headers(new \core\hook\output\before_http_headers($PAGE->get_renderer('core')));
         $this->assertEmpty(\core\notification::fetch());
 
+        // Not when adding a course in a category either.
+        $PAGE = new \moodle_page();
+        $PAGE->set_context(\core\context\coursecat::instance($this->getDataGenerator()->create_category()->id));
+        $PAGE->set_pagelayout('admin');
+        hook_callbacks::before_http_headers(new \core\hook\output\before_http_headers($PAGE->get_renderer('core')));
+        $this->assertEmpty(\core\notification::fetch());
+
         // But on site administration pages.
         $PAGE = new \moodle_page();
         $PAGE->set_context(\core\context\system::instance());

@@ -28,8 +28,7 @@ class hook_callbacks {
      * Tell site admins that Kickstart Pro needs to be updated, when it is too old for this format.
      *
      * Shown on site-level admin pages and in Kickstart courses, as a notification in the page content: HTML at
-     * the top of the body would be hidden behind the fixed navbar of Boost. Course pages with the admin layout
-     * (course settings, backup, ...) only show it in Kickstart courses.
+     * the top of the body would be hidden behind the fixed navbar of Boost.
      *
      * @param \core\hook\output\before_http_headers $hook
      */
@@ -40,7 +39,8 @@ class hook_callbacks {
         if (during_initial_install() || isset($CFG->kickstart_pro) || !is_siteadmin()) {
             return;
         }
-        $siteadminpage = $PAGE->pagelayout === 'admin' && $PAGE->course->id == SITEID;
+        // Course pages with the admin layout (course settings, backup, and adding a course in a category) do not count.
+        $siteadminpage = $PAGE->pagelayout === 'admin' && $PAGE->context->contextlevel == CONTEXT_SYSTEM;
         if (!$siteadminpage && ($PAGE->course->format ?? '') !== 'kickstart') {
             return;
         }
