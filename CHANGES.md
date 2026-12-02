@@ -2,11 +2,11 @@
 
 ## 1.6 (2026110205)
 
-- Importing a template that replaces the course content no longer deletes the course's tags. (R4)
+- Importing a template that replaces the course content no longer deletes the course's tags. (R3)
 - Managers who may manage templates find *Course templates* in Site administration when Kickstart Pro is
-  installed, and site admins no longer see it twice. Without Pro, only site admins see it there. (R4)
+  installed, and site admins no longer see it twice. Without Pro, only site admins see it there. (R3)
 - Deleting a template also deletes the files of its description; the upgrade deletes files that deleted
-  templates left behind. (R4)
+  templates left behind. (R3)
 - Moodle 5.3: the course library and template list work in the dark colour mode (experimental in 5.3) and with
   the new block drawer, and there are no more deprecation notices on Moodle 5.1 to 5.3. (R3)
 - On Moodle 5.3, importing a template with the "merge" target also hides or restricts the existing sections it
