@@ -2,8 +2,9 @@
 
 ## 1.6 (2026110205)
 
-- The "Kickstart Pro is outdated" notice is no longer hidden behind the navigation bar, and site admins with an
-  outdated Kickstart Pro are no longer asked to buy Kickstart Pro. (R3)
+- The "Kickstart Pro is outdated" notice is no longer hidden behind the navigation bar, and only shows on site
+  administration pages and in Kickstart courses. Site admins with an outdated Kickstart Pro are no longer asked to
+  buy Kickstart Pro. (R3)
 - Importing a template that replaces the course content no longer deletes the course's tags. (R3)
 - Managers who may manage templates find *Course templates* in Site administration when Kickstart Pro is
   installed, and site admins no longer see it twice. Without Pro, only site admins see it there. (R3)

@@ -582,6 +582,20 @@ final class format_kickstart_test extends \advanced_testcase {
             $messages
         );
 
+        // Not on admin-layout pages of other courses, such as their course settings.
+        $PAGE = new \moodle_page();
+        $PAGE->set_course($this->getDataGenerator()->create_course(['format' => 'topics']));
+        $PAGE->set_pagelayout('admin');
+        hook_callbacks::before_http_headers(new \core\hook\output\before_http_headers($PAGE->get_renderer('core')));
+        $this->assertEmpty(\core\notification::fetch());
+
+        // But on site administration pages.
+        $PAGE = new \moodle_page();
+        $PAGE->set_context(\core\context\system::instance());
+        $PAGE->set_pagelayout('admin');
+        hook_callbacks::before_http_headers(new \core\hook\output\before_http_headers($PAGE->get_renderer('core')));
+        $this->assertCount(1, \core\notification::fetch());
+
         // Not for other users.
         $this->setUser($this->getDataGenerator()->create_user());
         hook_callbacks::before_http_headers(new \core\hook\output\before_http_headers($PAGE->get_renderer('core')));
