@@ -86,8 +86,14 @@ if ($action && $templateid) {
     redirect($PAGE->url);
 }
 
-if (is_siteadmin()) {
-    admin_externalpage_setup('kickstarttemplates');
+// Show the page in Site administration when it is there for this user (see settings.php).
+$adminroot = admin_get_root();
+foreach (['format_kickstart_templates', 'kickstarttemplates'] as $adminpage) {
+    $page = $adminroot->locate($adminpage);
+    if ($page && $page->check_access()) {
+        admin_externalpage_setup($adminpage);
+        break;
+    }
 }
 
 $PAGE->set_title(get_string('manage_templates', 'format_kickstart'));

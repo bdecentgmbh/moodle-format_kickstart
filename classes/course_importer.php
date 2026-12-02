@@ -167,6 +167,9 @@ class course_importer {
             $settings['groups'] = !$keepgroups;
         }
 
+        // Replacing the content deletes the course's tags (remove_course_contents()), so they are added again below.
+        $tags = \core_tag_tag::get_item_tags_array('core', 'course', $course->id, \core_tag_tag::BOTH_STANDARD_AND_NOT, 0, false);
+
         try {
             // Now restore the course.
             $rc = new \restore_controller(
@@ -232,6 +235,11 @@ class course_importer {
             $course->timecreated = $timecreated;
             $course->visible = $visible;
             $DB->update_record('course', $course);
+            // Keep the course's own tags, next to any tags of the template.
+            $coursecontext = context_course::instance($course->id);
+            foreach ($tags as $tag) {
+                \core_tag_tag::add_item_tag('core', 'course', $course->id, $coursecontext, $tag);
+            }
         }
     }
 }

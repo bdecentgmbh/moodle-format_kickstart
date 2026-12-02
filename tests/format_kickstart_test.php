@@ -226,6 +226,28 @@ final class format_kickstart_test extends \advanced_testcase {
     }
 
     /**
+     * Replacing the course content with a template keeps the course's tags (GitHub issue #42).
+     *
+     * @covers \format_kickstart\course_importer::import
+     * @return void
+     */
+    public function test_importing_keeps_course_tags(): void {
+        $source = $this->create_source_course();
+        \core_tag_tag::set_item_tags('core', 'course', $source->id, context_course::instance($source->id), ['Template tag']);
+        $template = $this->create_template_from_course($source);
+        $target = $this->create_target_course();
+        $targetcontext = context_course::instance($target->id);
+        \core_tag_tag::set_item_tags('core', 'course', $target->id, $targetcontext, ['Course tag', 'Second tag']);
+
+        set_config('importtarget', backup::TARGET_EXISTING_DELETING, 'format_kickstart');
+        $this->import_template($template, $target);
+
+        $tags = array_values(\core_tag_tag::get_item_tags_array('core', 'course', $target->id, ashtml: false));
+        sort($tags);
+        $this->assertSame(['Course tag', 'Second tag', 'Template tag'], $tags);
+    }
+
+    /**
      * Section summaries are trimmed by word count, ignoring whitespace and
      * non-breaking space variations.
      *
@@ -813,6 +835,39 @@ final class format_kickstart_test extends \advanced_testcase {
         format_kickstart_remove_kickstart_templates($template->id);
         $this->assertFalse($DB->get_record('format_kickstart_template', ['id' => $template->id]));
         $this->assertFalse(in_array($template->id, format_kickstart_get_templates()));
+    }
+
+    /**
+     * Deleting a template deletes its files and tags (GitHub issue #41).
+     *
+     * @covers ::format_kickstart_remove_kickstart_templates
+     * @return void
+     */
+    public function test_remove_template_deletes_files_and_tags(): void {
+        $template = $this->create_template_with_backup('to be deleted');
+        $kept = $this->create_template_with_backup('kept');
+        $context = context_system::instance();
+        $fs = get_file_storage();
+        foreach ([$template, $kept] as $record) {
+            $fs->create_file_from_string([
+                'contextid' => $context->id,
+                'component' => 'format_kickstart',
+                'filearea' => 'description',
+                'itemid' => $record->id,
+                'filepath' => '/',
+                'filename' => 'picture.png',
+            ], 'picture');
+            \core_tag_tag::set_item_tags('format_kickstart', 'format_kickstart_template', $record->id, $context, ['Tag']);
+        }
+
+        format_kickstart_remove_kickstart_templates($template->id);
+
+        foreach (['course_backups', 'description'] as $filearea) {
+            $this->assertTrue($fs->is_area_empty($context->id, 'format_kickstart', $filearea, $template->id));
+            $this->assertFalse($fs->is_area_empty($context->id, 'format_kickstart', $filearea, $kept->id));
+        }
+        $this->assertEmpty(\core_tag_tag::get_item_tags('format_kickstart', 'format_kickstart_template', $template->id));
+        $this->assertCount(1, \core_tag_tag::get_item_tags('format_kickstart', 'format_kickstart_template', $kept->id));
     }
 
     /**

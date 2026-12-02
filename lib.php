@@ -822,8 +822,10 @@ function format_kickstart_remove_kickstart_templates($templateid) {
     $context = context_system::instance();
     $templates = format_kickstart_get_templates();
     $template = $DB->get_record('format_kickstart_template', ['id' => $templateid]);
-    // Delete the template bg.
+    // Delete the template bg, the files of the description and the tags.
     $fs->delete_area_files($context->id, 'local_kickstart_pro', 'templatebackimg', $templateid);
+    $fs->delete_area_files($context->id, 'format_kickstart', 'description', $templateid);
+    core_tag_tag::remove_all_item_tags('format_kickstart', 'format_kickstart_template', $templateid);
     if ($template->courseformat) {
         $DB->delete_records('format_kickstart_options', ['templateid' => $templateid]);
         $DB->delete_records('course_format_options', ['courseid' => $SITE->id, 'format' => $template->format]);
