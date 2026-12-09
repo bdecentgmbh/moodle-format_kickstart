@@ -317,7 +317,7 @@ $settings = null;
 // the course templates page itself, so that managers find it too; without Pro, only site admins see it.
 if (!format_kickstart_pro_present() || (int) get_config('local_kickstart_pro', 'version') < 2025040400) {
     $ADMIN->add('courses', new admin_externalpage(
-        'kickstarttemplates',
+        'format_kickstart_templates',
         new lang_string('course_templates', 'format_kickstart'),
         new moodle_url('/course/format/kickstart/templates.php'),
         'format/kickstart:manage_templates'
