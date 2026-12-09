@@ -62,6 +62,14 @@ switch ($action) {
         $PAGE->set_heading(get_string('create_template', 'format_kickstart'));
         $PAGE->navbar->add(get_string('create_template', 'format_kickstart'));
         if (!format_kickstart_has_pro() && $DB->count_records('format_kickstart_template', ['courseformat' => 0]) >= 2 * 2) {
+            if (format_kickstart_pro_outdated()) {
+                redirect(
+                    new moodle_url('/course/format/kickstart/templates.php'),
+                    get_string('prooutdated', 'format_kickstart', FORMAT_KICKSTART_MIN_PRO_RELEASE),
+                    null,
+                    \core\output\notification::NOTIFY_WARNING
+                );
+            }
             redirect(new moodle_url('/course/format/kickstart/buypro.php'));
         }
 

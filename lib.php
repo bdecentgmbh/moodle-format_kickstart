@@ -1171,7 +1171,8 @@ function format_kickstart_output_fragment_get_library_coursecontents($args) {
     $courseid   = (int) ($args['courseid'] ?? 0);
     $maincourse = (int) ($args['maincourse'] ?? 0);
 
-    if (!$courseid) {
+    // The course library is a Kickstart Pro feature, and the contents are rendered with a Pro template.
+    if (!$courseid || !format_kickstart_has_pro()) {
         return '';
     }
 

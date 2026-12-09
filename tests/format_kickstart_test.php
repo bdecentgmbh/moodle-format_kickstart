@@ -555,6 +555,72 @@ final class format_kickstart_test extends \advanced_testcase {
     }
 
     /**
+     * Site admins with an outdated Pro get the "Kickstart Pro is outdated" notification in the page content,
+     * and no prompt to buy Pro (KICK-343, KICK-344).
+     * @covers \format_kickstart\hook_callbacks::before_http_headers
+     * @covers \format_kickstart\output\course_template_list::export_for_template
+     */
+    public function test_outdated_pro_notice(): void {
+        global $PAGE, $USER;
+        if (!format_kickstart_pro_present()) {
+            $this->markTestSkipped('Kickstart Pro is not installed.');
+        }
+        // Pro 1.5 R8.
+        set_config('version', 2026110200, 'local_kickstart_pro');
+        $course = $this->getDataGenerator()->create_course(['format' => 'kickstart']);
+
+        $list = new \format_kickstart\output\course_template_list($course, $USER->id);
+        $data = $list->export_for_template($PAGE->get_renderer('core'));
+        $this->assertEmpty(array_filter($data['templates'], fn($template) => !empty($template->isplaceholder)));
+
+        $PAGE->set_course($course);
+        \core\notification::fetch();
+        hook_callbacks::before_http_headers(new \core\hook\output\before_http_headers($PAGE->get_renderer('core')));
+        $messages = array_map(fn($notification) => $notification->get_message(), \core\notification::fetch());
+        $this->assertSame(
+            [get_string('prooutdated', 'format_kickstart', FORMAT_KICKSTART_MIN_PRO_RELEASE)],
+            $messages
+        );
+
+        // Not on admin-layout pages of other courses, such as their course settings.
+        $PAGE = new \moodle_page();
+        $PAGE->set_course($this->getDataGenerator()->create_course(['format' => 'topics']));
+        $PAGE->set_pagelayout('admin');
+        hook_callbacks::before_http_headers(new \core\hook\output\before_http_headers($PAGE->get_renderer('core')));
+        $this->assertEmpty(\core\notification::fetch());
+
+        // Not when adding a course in a category either.
+        $PAGE = new \moodle_page();
+        $PAGE->set_context(\core\context\coursecat::instance($this->getDataGenerator()->create_category()->id));
+        $PAGE->set_pagelayout('admin');
+        hook_callbacks::before_http_headers(new \core\hook\output\before_http_headers($PAGE->get_renderer('core')));
+        $this->assertEmpty(\core\notification::fetch());
+
+        // But on site administration pages.
+        $PAGE = new \moodle_page();
+        $PAGE->set_context(\core\context\system::instance());
+        $PAGE->set_pagelayout('admin');
+        hook_callbacks::before_http_headers(new \core\hook\output\before_http_headers($PAGE->get_renderer('core')));
+        $this->assertCount(1, \core\notification::fetch());
+
+        // Not for other users.
+        $this->setUser($this->getDataGenerator()->create_user());
+        hook_callbacks::before_http_headers(new \core\hook\output\before_http_headers($PAGE->get_renderer('core')));
+        $this->assertEmpty(\core\notification::fetch());
+    }
+
+    /**
+     * Without Kickstart Pro, the course library contents fragment renders nothing (KICK-346).
+     * @covers ::format_kickstart_output_fragment_get_library_coursecontents
+     */
+    public function test_library_coursecontents_without_pro(): void {
+        global $CFG;
+        $course = $this->getDataGenerator()->create_course();
+        $CFG->kickstart_pro = false;
+        $this->assertSame('', format_kickstart_output_fragment_get_library_coursecontents(['courseid' => $course->id]));
+    }
+
+    /**
      * Importing an activity from the course library puts it at the end of the chosen section,
      * without deprecation warnings (moveto_module() is deprecated since Moodle 5.2).
      * @covers ::format_kickstart_output_fragment_import_activity_courselib
