@@ -100,7 +100,7 @@ $PAGE->set_button($OUTPUT->single_button(
     get_string('create_template', 'format_kickstart')
 ));
 
-if (!format_kickstart_has_pro() && $DB->count_records('format_kickstart_template', ['courseformat' => 0]) >= 2 * 2) {
+if (!format_kickstart_pro_present() && $DB->count_records('format_kickstart_template', ['courseformat' => 0]) >= 2 * 2) {
     \core\notification::warning(get_string('buypromaxtemplates', 'format_kickstart'));
 }
 
